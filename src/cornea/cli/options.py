@@ -225,10 +225,12 @@ def build_bridge(
     disable_action: list[str] | None,
     open_files: bool | None = None,
     notifications: bool | None = None,
+    allow_action: list[str] | None = None,
 ) -> Bridge:
     return Bridge(
         **_given(
             disabled=tuple(disable_action) if disable_action else None,
+            allowed=tuple(allow_action) if allow_action else None,
             open_files=open_files,
             notifications=notifications,
         )

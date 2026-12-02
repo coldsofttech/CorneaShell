@@ -5,6 +5,7 @@ import typer
 from cornea import preload
 from cornea.cli import options, output
 from cornea.cli.commands import (
+    AllowAction,
     AllowedHost,
     ApiPrefix,
     AppDir,
@@ -74,6 +75,7 @@ def serve(
     public_path: PublicPath = None,
     require_origin: RequireOrigin = None,
     disable_action: DisableAction = None,
+    allow_action: AllowAction = None,
     open_files: OpenFiles = None,
     notifications: Notifications = None,
     log_level: LogLevelFlag = None,
@@ -121,7 +123,10 @@ def serve(
             csp_profile=csp_profile,
         )
         bridge = options.build_bridge(
-            disable_action=disable_action, open_files=open_files, notifications=notifications
+            disable_action=disable_action,
+            open_files=open_files,
+            notifications=notifications,
+            allow_action=allow_action,
         )
     except ValueError as exc:
         output.error(str(exc))

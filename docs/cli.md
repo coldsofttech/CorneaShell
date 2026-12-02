@@ -84,6 +84,7 @@ $ cornea open [OPTIONS] [SOURCE]
 * `--public-path <str>`: Path reachable without a session. Repeatable.
 * `--require-origin / --no-require-origin`: Reject state-changing requests without an Origin (default on).
 * `--disable-action <str>`: Switch a built-in action off. Repeatable.
+* `--allow-action <str>`: Let the page call only the actions you list. Repeatable.
 * `--open-files`: Let the page open a file in its program and show it in Explorer.
 * `--notifications`: Let the page show Windows notifications (needs the notifications extra).
 * `--title <str>`: Window title.
@@ -218,6 +219,7 @@ $ cornea serve [OPTIONS] [SOURCE]
 * `--public-path <str>`: Path reachable without a session. Repeatable.
 * `--require-origin / --no-require-origin`: Reject state-changing requests without an Origin (default on).
 * `--disable-action <str>`: Switch a built-in action off. Repeatable.
+* `--allow-action <str>`: Let the page call only the actions you list. Repeatable.
 * `--open-files`: Let the page open a file in its program and show it in Explorer.
 * `--notifications`: Let the page show Windows notifications (needs the notifications extra).
 * `--log-level <debug|info|warning|error>`: Show log messages of this level and above on stderr (default: warning).

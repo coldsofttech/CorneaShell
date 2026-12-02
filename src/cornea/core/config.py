@@ -136,10 +136,18 @@ class Bridge:
     Example:
         >>> Bridge(disabled=("open_external",)).disabled
         ('open_external',)
+        >>> Bridge(allowed=("choose_file", "pick_report")).allowed
+        ('choose_file', 'pick_report')
     """
 
     disabled: tuple[str, ...] = ()
     """Built-in actions to switch off. A disabled action answers like an unknown one."""
+    allowed: tuple[str, ...] | None = None
+    """The permission manifest: the only actions the page may call, built-in or your own. Anything
+    not listed answers like an unknown action. ``None`` (the default) lists nothing and so
+    restricts nothing; ``()`` allows no action at all. The manifest only narrows: ``open_file``,
+    ``reveal`` and ``show_notification`` still need ``open_files`` and ``notifications``, and an
+    action in ``disabled`` stays off."""
     notifications: bool = False
     """Add the ``show_notification`` action, which shows a Windows toast. Off by default, so a
     page cannot raise alerts unless you allow it. Needs the ``notifications`` extra."""

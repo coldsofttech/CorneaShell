@@ -218,6 +218,7 @@ class ActionRegistry:
         *,
         open_files: bool = False,
         notifications: bool = False,
+        allowed: Iterable[str] | None = None,
     ) -> None:
         off = set(disabled)
         unknown = off - set(BUILTINS)
@@ -231,6 +232,12 @@ class ActionRegistry:
             and (notifications or name not in OPT_IN_NOTIFICATIONS)
         }
         self._custom: dict[str, Callable[..., Any]] = {}
+        self._allowed: frozenset[str] | None = None
+        if allowed is not None:
+            self._allowed = frozenset(allowed)
+            bad = sorted(name for name in self._allowed if not ACTION_NAME.match(name))
+            if bad:
+                raise ValueError(f"action names look like 'pick_report', got {bad}")
 
     def register(self, name: str, function: Callable[..., Any]) -> Callable[..., Any]:
         """Add the host's own action. Names are lowercase words joined by underscores."""
@@ -253,12 +260,23 @@ class ActionRegistry:
 
     def names(self) -> list[str]:
         """The actions the page can call, built-ins first."""
-        return [*self._builtins, *self._custom]
+        return [name for name in (*self._builtins, *self._custom) if self.permits(name)]
+
+    def permits(self, name: str) -> bool:
+        """Whether the permission manifest lets the page call ``name`` (always, without one)."""
+        return self._allowed is None or name in self._allowed
+
+    def unmatched(self) -> list[str]:
+        """Names in the manifest that no action answers to, such as a misspelling."""
+        known = {*self._builtins, *self._custom}
+        return sorted(name for name in self._allowed or () if name not in known)
 
     async def call(
         self, name: str, arguments: dict[str, Any], window: WindowController | None
     ) -> Any:
         """Run an action. Raises :class:`UnknownAction`, :class:`BadArguments` or what it raises."""
+        if not self.permits(name):
+            raise UnknownAction(name)
         if name in self._builtins:
             function: Callable[..., Any] = self._builtins[name]
             bound: tuple[Any, ...] = (window,)

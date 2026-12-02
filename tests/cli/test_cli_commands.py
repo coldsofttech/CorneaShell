@@ -58,6 +58,7 @@ FLAGS: dict[type, dict[str, str]] = {
     },
     Bridge: {
         "disabled": "--disable-action",
+        "allowed": "--allow-action",
         "open_files": "--open-files",
         "notifications": "--notifications",
     },

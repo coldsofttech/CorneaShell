@@ -611,6 +611,7 @@ Which built-in native actions the page may call. All of them are on by default.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `disabled` | `tuple[str, ...]` | `()` | Built-in actions to switch off. A disabled action answers like an unknown one. |
+| `allowed` | `tuple[str, ...] \| None` | `None` | The permission manifest: the only actions the page may call, built-in or your own. Anything not listed answers like an unknown action. `None` (the default) lists nothing and so restricts nothing; `()` allows no action at all. The manifest only narrows: `open_file`, `reveal` and `show_notification` still need `open_files` and `notifications`, and an action in `disabled` stays off. |
 | `notifications` | `bool` | `False` | Add the `show_notification` action, which shows a Windows toast. Off by default, so a page cannot raise alerts unless you allow it. Needs the `notifications` extra. |
 | `open_files` | `bool` | `False` | Add the `open_file` and `reveal` actions, which open a file in the program Windows has for it and show a file in Explorer. Off by default. A page can name any path, so `open_file` still refuses programs, scripts and shortcuts, network paths and missing files. |
 
@@ -619,6 +620,8 @@ Example:
 ```pycon
 >>> Bridge(disabled=("open_external",)).disabled
 ('open_external',)
+>>> Bridge(allowed=("choose_file", "pick_report")).allowed
+('choose_file', 'pick_report')
 ```
 
 ### `App`

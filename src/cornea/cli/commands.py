@@ -210,6 +210,14 @@ DisableAction = Annotated[
     list[str] | None,
     _flag("--disable-action", help="Switch a built-in action off. Repeatable.", panel=NATIVE),
 ]
+AllowAction = Annotated[
+    list[str] | None,
+    _flag(
+        "--allow-action",
+        help="Let the page call only the actions you list. Repeatable.",
+        panel=NATIVE,
+    ),
+]
 OpenFiles = Annotated[
     bool | None,
     _flag(

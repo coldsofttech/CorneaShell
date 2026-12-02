@@ -385,6 +385,11 @@ class Shell:
         if self._started_at is None:
             self._started_at = time.perf_counter()
         self._start_process()
+        for name in self.actions.unmatched():
+            logger.warning(
+                "The permission manifest lists %r, but no such action is on; check the spelling.",
+                name,
+            )
         try:
             return self._start_server()
         except BaseException:

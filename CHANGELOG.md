@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A permission manifest: `Bridge(allowed=(...))`, `--allow-action` and `allow-action` in the settings file list the only native actions a page may call, built-in or your own. Everything else is refused as an unknown action. A name that matches no action is reported with a warning at start-up.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed

@@ -54,6 +54,7 @@ SECTIONS: dict[str, dict[str, str]] = {
     },
     "bridge": {
         "disable-action": "disable_action",
+        "allow-action": "allow_action",
         "open-files": "open_files",
         "notifications": "notifications",
     },
@@ -93,7 +94,7 @@ SECTIONS: dict[str, dict[str, str]] = {
 }
 """For each table, the keys it accepts and the command parameter each one sets."""
 
-LIST_PARAMETERS = {"allowed_host", "public_path", "disable_action"}
+LIST_PARAMETERS = {"allowed_host", "public_path", "disable_action", "allow_action"}
 """Parameters that take several values: the file may give one string or a list."""
 
 PATH_PARAMETERS = {

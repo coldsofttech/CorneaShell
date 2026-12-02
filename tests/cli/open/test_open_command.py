@@ -219,3 +219,10 @@ def test_open_shows_what_it_will_do(calls: Calls) -> None:
     assert "folder web" in result.stderr
     assert "'Notes', frameless" in result.stderr
     assert "a.b" in result.stderr
+
+
+def test_allow_action_builds_the_manifest(calls: Calls) -> None:
+    result = invoke("open", "web/dist", "--allow-action", "choose_file", "--allow-action", "mine")
+
+    assert result.exit_code == 0
+    assert calls.last["bridge"].allowed == ("choose_file", "mine")
