@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- An error hook: `@shell.on_error` is called with an `ErrorReport` for every unhandled error (a crashed action, a route that raised, the server stopping, the window failing, a failed start). The last 20 are kept in `shell.errors`.
+- A diagnostic bundle to attach to a bug report: `cornea diagnostics` (or `shell.write_diagnostics()`) writes a zip with the versions, the `cornea doctor` results, the end of the log and recent errors. It never contains tokens, cookies, error messages, route paths, settings or page data.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed

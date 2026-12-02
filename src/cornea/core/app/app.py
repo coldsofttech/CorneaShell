@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from cornea.core.bridge.bridge import ActionRegistry
 from cornea.core.bridge.routes import router as bridge_router
 from cornea.core.config import Bridge, Security
+from cornea.core.crash import ErrorReporter, ErrorReportMiddleware
 from cornea.core.page.routes import router as page_router
 from cornea.core.security.close_guard import CloseGuard
 from cornea.core.security.security import SecurityMiddleware, SessionGate, new_token
@@ -64,9 +65,15 @@ class AppFactory:
         app.state.allowed_hosts = allowed_hosts
         app.state.window = None  # set by the shell once a window exists
         app.state.close_guard = CloseGuard()
+        reporter = ErrorReporter()
+        app.state.errors = reporter
         settings = bridge or Bridge()
         app.state.actions = ActionRegistry(
             settings.disabled, open_files=settings.open_files, notifications=settings.notifications
+        )
+
+        app.state.actions.on_crash = lambda name, error: reporter.report(
+            "action", error, action=name
         )
 
         @app.get("/health")
@@ -81,6 +88,8 @@ class AppFactory:
         AppFactory._reserve_api_prefix(app, security.api_prefix)
         AppFactory._mount_source(app, web_source)
 
+        # Inside the security middleware, so it sees only what got past the session check.
+        app.add_middleware(ErrorReportMiddleware, reporter=reporter)
         app.add_middleware(
             SecurityMiddleware,
             gate=gate,

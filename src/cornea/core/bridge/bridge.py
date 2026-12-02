@@ -231,6 +231,8 @@ class ActionRegistry:
             and (notifications or name not in OPT_IN_NOTIFICATIONS)
         }
         self._custom: dict[str, Callable[..., Any]] = {}
+        self.on_crash: Callable[[str, BaseException], None] | None = None
+        """Told when an action raises something unexpected. Set by the app."""
 
     def register(self, name: str, function: Callable[..., Any]) -> Callable[..., Any]:
         """Add the host's own action. Names are lowercase words joined by underscores."""
@@ -302,8 +304,10 @@ class ActionRegistry:
         except ValueError as exc:
             logger.debug("Action %r: rejected: %s", name, exc)
             return 422, {"error": str(exc)}
-        except Exception:
+        except Exception as exc:
             logger.exception("The action %r failed", name)
+            if self.on_crash is not None:
+                self.on_crash(name, exc)
             return 500, {"error": "The action failed"}
         logger.debug("Action %r: done", name)
         from fastapi.encoders import jsonable_encoder  # heavy; not needed to import

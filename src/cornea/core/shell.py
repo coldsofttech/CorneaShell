@@ -20,6 +20,7 @@ from fastapi import APIRouter, FastAPI
 from cornea.core.app.app import AppFactory
 from cornea.core.bridge.bridge import ActionRegistry
 from cornea.core.config import App, Bridge, Loading, Security, Server, Window
+from cornea.core.crash import ErrorKind, ErrorReport, ErrorReporter
 from cornea.core.environment import Environment
 from cornea.core.logs import Logs
 from cornea.core.page.notifications import Notifier
@@ -307,6 +308,42 @@ class Shell:
             check_event_name(event)
             return
         controller.notify(event, detail)
+
+    @property
+    def errors(self) -> ErrorReporter:
+        """Reports unhandled errors: the hooks and the recent reports. See :meth:`on_error`."""
+        reporter: ErrorReporter = self.app.state.errors
+        return reporter
+
+    def on_error(self, hook: Callable[[ErrorReport], None]) -> Callable[[ErrorReport], None]:
+        """Call ``hook(report)`` for every unhandled error: ``@shell.on_error``.
+
+        That is a native action that crashed, a route of yours that raised, the server stopping,
+        the window failing or the app failing to start. The report has the exception's type,
+        message and traceback, and where it happened, so it is private: send it only to your own
+        crash reporter. A hook that raises is logged and skipped, and runs on whatever thread
+        found the error.
+
+        Example:
+            >>> shell = Shell(window=None)
+            >>> @shell.on_error
+            ... def report(error):
+            ...     print(error.kind, error.exception_type)
+        """
+        return self.errors.add(hook)
+
+    def write_diagnostics(
+        self, path: Path | str | None = None, *, log_file: Path | str | None = None
+    ) -> Path:
+        """Write a diagnostic bundle to attach to a bug report, and return where it is.
+
+        It holds the versions, the ``cornea doctor`` results, the end of the log and this app's
+        recent errors without their messages. Start-up tokens, session cookies, error messages,
+        route paths, settings and page data are never in it. ``path`` defaults to the log folder.
+        """
+        from cornea.core.diagnostics import write_bundle
+
+        return write_bundle(path, log_file=log_file, errors=self.errors.recent)
 
     def show_notification(
         self, title: str, message: str, notification_id: str | None = None
@@ -607,6 +644,7 @@ class Shell:
         except BaseException as exc:
             logger.debug("The app could not start behind the loading screen", exc_info=True)
             self._start_error = exc
+            self._report("start", exc)
             window.destroy()  # run() raises the error once the window has closed
         finally:
             self._app_started.set()
@@ -643,14 +681,21 @@ class Shell:
                 lambda: self._start_behind_loading_screen(window, loading, on_ready),
             )
 
+    def _report(self, kind: ErrorKind, error: BaseException) -> None:
+        """Tell the error hooks, unless it is the person stopping the program."""
+        if isinstance(error, Exception):
+            self.errors.report(kind, error)
+
     def _set_window_error(self, error: BaseException) -> None:
         self._window_error = error
+        self._report("window", error)
 
     def _serve(self, server: uvicorn.Server, listener: socket.socket) -> None:
         try:
             server.run(sockets=[listener])
         except BaseException as exc:
             self._error = exc
+            self._report("server", exc)
 
     def _wait_until_started(self) -> None:
         server, thread = self._uvicorn, self._thread

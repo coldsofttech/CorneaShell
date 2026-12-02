@@ -37,6 +37,11 @@ if TYPE_CHECKING:
 EXAMPLES: dict[str, tuple[str, ...]] = {
     "": ("cornea --version", "cornea --quiet doctor", "cornea --no-color doctor"),
     "doctor": ("cornea doctor", "cornea doctor --port 8765 --json"),
+    "diagnostics": (
+        "cornea diagnostics",
+        "cornea diagnostics --output bug-report.zip",
+        "cornea diagnostics --log-file cornea.log",
+    ),
     "open": (
         "cornea open web/dist",
         'cornea open web/dist --title "My App" --size 1200x800 --frameless --debug',

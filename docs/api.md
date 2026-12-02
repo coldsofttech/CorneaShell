@@ -21,7 +21,7 @@ The sections below follow the order you usually need them in. The [recipes](#rec
 - **Settings:** [`Window`](#window), [`Security`](#security), [`DEV_CSP`](#dev_csp), [`Server`](#server), [`Bridge`](#bridge), [`App`](#app)
 - **Building blocks:** [`create_app`](#create_app)
 - **Logging:** [`configure_logging`](#configure_logging), [`LogLevel`](#loglevel)
-- **Other:** [`AppFactory`](#appfactory), [`Loading`](#loading), [`preload`](#preload)
+- **Other:** [`AppFactory`](#appfactory), [`ErrorReport`](#errorreport), [`Loading`](#loading), [`preload`](#preload)
 
 ## Running the shell
 
@@ -71,6 +71,7 @@ Properties:
 
 - `timings`: How long start-up took so far. See `Timings`.
 - `actions`: The native actions the page can call. Register your own with `action`.
+- `errors`: Reports unhandled errors: the hooks and the recent reports. See `on_error`.
 - `is_direct`: Whether the window opens a `Url` itself, with no local server.
 - `running`: Whether the server is accepting requests.
 - `port`: The port the server is bound to. Available after `start`.
@@ -158,6 +159,47 @@ Example:
 >>> shell = Shell(window=None)
 >>> shell.notify("export-done", {"rows": 3})  # the page hears "cornea:export-done"
 ```
+
+#### `Shell.on_error`
+
+```python
+def Shell.on_error(
+    hook: Callable[[ErrorReport], None],
+) -> Callable[...]
+```
+
+Call `hook(report)` for every unhandled error: `@shell.on_error`.
+
+That is a native action that crashed, a route of yours that raised, the server stopping,
+the window failing or the app failing to start. The report has the exception's type,
+message and traceback, and where it happened, so it is private: send it only to your own
+crash reporter. A hook that raises is logged and skipped, and runs on whatever thread
+found the error.
+
+Example:
+
+```pycon
+>>> shell = Shell(window=None)
+>>> @shell.on_error
+... def report(error):
+...     print(error.kind, error.exception_type)
+```
+
+#### `Shell.write_diagnostics`
+
+```python
+def Shell.write_diagnostics(
+    path: Path | str | None = None,
+    *,
+    log_file: Path | str | None = None,
+) -> Path
+```
+
+Write a diagnostic bundle to attach to a bug report, and return where it is.
+
+It holds the versions, the `cornea doctor` results, the end of the log and this app's
+recent errors without their messages. Start-up tokens, session cookies, error messages,
+route paths, settings and page data are never in it. `path` defaults to the log folder.
 
 #### `Shell.show_notification`
 
@@ -720,6 +762,30 @@ AppFactory()
 ```
 
 Builds the FastAPI app the shell serves.
+
+### `ErrorReport`
+
+One unhandled error.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `kind` | `Literal['action', 'route', 'server', 'window', 'start']` | `required` |  |
+| `exception_type` | `str` | `required` | The exception's class, such as `ValueError`. |
+| `message` | `str` | `required` | The exception's message. It can hold anything the code put in it, so it stays private. |
+| `traceback` | `str` | `required` | The full traceback, source lines included. Private, like the message. |
+| `frames` | `tuple[str, ...]` | `required` | Where it happened as `file:line in function`, outermost first. No source lines. |
+| `timestamp` | `float` | `1796198842.2019725` |  |
+| `context` | `dict[str, str]` | `{}` | What was running, such as `{"action": "pick_report"}` or `{"path": "/api/items"}`. |
+
+#### `ErrorReport.public`
+
+```python
+def ErrorReport.public() -> dict[str, Any]
+```
+
+The parts that are safe to share: kind, type, when, where, and the action's name.
+
+The message, the source lines, route paths and anything from the page are left out.
 
 ### `Loading`
 

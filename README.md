@@ -222,6 +222,20 @@ const stop = cornea.on("drop", (detail) => console.log(detail.paths));   // a co
 
 A page cannot save files to disk unless you allow it. With `--downloads` (or `Window(downloads=True)`) a download starts a save dialog, and the person chooses where it goes each time.
 
+## Reporting errors and bug-report bundles
+
+Register a hook to hear about errors your app did not handle: a native action that crashed, a route that raised, the server stopping, the window failing, or the app failing to start.
+
+```python
+@shell.on_error
+def report(error):
+    my_crash_reporter.send(error.kind, error.exception_type, error.traceback)
+```
+
+The report has the exception's message and traceback, so it is for your own reporter and nothing else. Errors Cornea handles itself, such as a page calling an action with wrong arguments, are not reports.
+
+To get something a user can attach to a bug report, run `cornea diagnostics` (or `shell.write_diagnostics()` in Python). It writes a zip with the versions, the `cornea doctor` results, the end of the log, and, from Python, the recent errors. It never contains start-up tokens, session cookies, error messages, route paths, settings or page data, and your home folder's name is replaced with `~`. It is plain text: read it before you share it.
+
 ## Checking your machine
 
 `cornea doctor` checks that Python, the WebView2 runtime and pywebview are there, that a loopback port can be opened, that your `cornea.toml` is valid, and that the log folder can be written. It exits with code 1 if something is wrong, and `--json` prints the result for other programs.

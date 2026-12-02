@@ -174,6 +174,34 @@ $ cornea doctor --port 8765 --json
 
 `--port N` checks that port `N` is free on `127.0.0.1`. `--json` prints a list of `{name, status, detail}` for other programs.
 
+### `cornea diagnostics`
+
+<!-- BEGIN GENERATED: typer diagnostics -->
+Write a bundle to attach to a bug report (versions, doctor results, recent log).
+
+**Usage**:
+
+```console
+$ cornea diagnostics [OPTIONS]
+```
+
+**Options**:
+
+* `-o, --output <file>`: Where to write the zip (default: the log folder).
+* `--log-file <path>`: The log to take the end of (default: debug mode&#x27;s log).
+* `--help`: Show this message and exit.
+<!-- END GENERATED -->
+
+Write a zip to attach to a bug report: the Cornea, Python and package versions, the machine, the `cornea doctor` results and the end of the log. It leaves out everything private: start-up tokens, session cookies, the text of error messages, route paths, settings values and page data, and your home folder's name is replaced with `~`. It is plain text, so read it before you share it.
+
+```console
+$ cornea diagnostics
+$ cornea diagnostics --output bug-report.zip
+$ cornea diagnostics --log-file cornea.log
+```
+
+By default the file goes in the log folder next to debug mode's log, which is also where the bundle reads the log from; `--log-file` takes the log from another file, such as one you set up with `--log-file` on `open`. From Python, `shell.write_diagnostics()` does the same and adds the app's recent errors (kind, type, time and where, never the message).
+
 ### `cornea serve`
 
 <!-- BEGIN GENERATED: typer serve -->
@@ -457,6 +485,14 @@ $ cornea --no-color doctor
 ```console
 $ cornea doctor
 $ cornea doctor --port 8765 --json
+```
+
+### `cornea diagnostics`
+
+```console
+$ cornea diagnostics
+$ cornea diagnostics --output bug-report.zip
+$ cornea diagnostics --log-file cornea.log
 ```
 
 ### `cornea open`
