@@ -1,0 +1,37 @@
+{
+  "name": "@coldsofttech/cornea-client",
+  "version": "0.1.1",
+  "description": "TypeScript types and a tiny import for window.cornea, the script Cornea Shell serves at /api/client.js",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./cornea": {
+      "types": "./cornea.d.ts"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cornea.d.ts",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coldsofttech/CorneaShell.git",
+    "directory": "packages/cornea-client"
+  },
+  "keywords": ["cornea", "webview2", "desktop", "typescript"],
+  "scripts": {
+    "test": "tsc -p test/tsconfig.json && node test/runtime.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

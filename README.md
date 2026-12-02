@@ -218,6 +218,10 @@ const stop = cornea.on("drop", (detail) => console.log(detail.paths));   // a co
 
 `cornea.call` resolves with the action's result and rejects with a `CorneaError` (`error.unavailable` is true when the action is not available, for example a dialog with no window). The script comes from Cornea's own address, so it works under the strict security policy.
 
+### TypeScript
+
+The script's types ship with the Python package (`cornea/core/cornea.d.ts`) and as the npm package `@coldsofttech/cornea-client`, so `cornea.window`, `cornea.call`, `cornea.on` and `CorneaError` are typed in a TypeScript project. You can also describe your own actions and events. See [packages/cornea-client](packages/cornea-client/README.md).
+
 ## Downloads
 
 A page cannot save files to disk unless you allow it. With `--downloads` (or `Window(downloads=True)`) a download starts a save dialog, and the person chooses where it goes each time.

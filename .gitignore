@@ -47,6 +47,7 @@ CLAUDE.md
 
 # Example projects
 examples/react_vite/node_modules/
+packages/cornea-client/node_modules/
 examples/react_vite/dist/
 examples/react_vite/package-lock.json
 examples/vue_vite/node_modules/

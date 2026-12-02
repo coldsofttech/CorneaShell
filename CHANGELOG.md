@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- TypeScript types for `/api/client.js`: `cornea/core/cornea.d.ts` in the Python package, and the npm package `@coldsofttech/cornea-client` (in `packages/cornea-client`) with the same types and a small import for `window.cornea`. `cornea.window`, `cornea.call` (typed for every built-in action), `cornea.on` and `CorneaError` are typed, and apps can describe their own actions and events.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed

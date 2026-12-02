@@ -32,6 +32,8 @@ src/cornea/core/logs.py                   Logs: stderr and file handlers, token 
 src/cornea/core/environment.py            Environment: versions and places, for the top of the debug log
 src/cornea/core/asgi.py                   the ASGI types the middleware and sources share
 src/cornea/core/client.js                 the script served as /api/client.js
+src/cornea/core/cornea.d.ts               its TypeScript types (a copy; see below)
+packages/cornea-client/                   the npm package with the same types
 src/cornea/core/app/app.py                AppFactory: puts the pieces below into one FastAPI app
 src/cornea/core/app/appdata.py            AppData: the per-app data folder
 src/cornea/core/window/window.py          pywebview window, window controller, environment checks
@@ -145,6 +147,10 @@ The failures are: the command exited early, the address did not answer in time, 
 - **Remembered window.** Size, position and the maximized state are saved when the window closes and used at the next start. The size never goes below the minimum. A position is kept only if the window's top-left corner would still be on a screen; otherwise it is dropped and the system places the window, which handles an unplugged monitor.
 - **Single instance.** The first copy takes a named Windows mutex, so the system releases the lock if the app crashes and no stale lock can exist. It also listens on a private loopback port and writes that port and a random secret to `instance.json`. A second copy fails to get the mutex, reads the file, and sends the secret to that port. The first copy checks the secret, restores and activates its window, and the second exits (`AlreadyRunning`, with `.activated` telling whether the first copy answered). A request without the secret is ignored. Single instance needs a window.
 - **Taskbar identity.** The id is set as the Windows app identity, so the taskbar does not group the window under `python.exe`.
+
+## TypeScript types
+
+`packages/cornea-client/cornea.d.ts` describes `window.cornea` and is the only source. It is published in the npm package `@coldsofttech/cornea-client` (with `index.js`, a lazy `window.cornea` lookup, and `index.d.ts`) and copied into the wheel as `cornea/core/cornea.d.ts` by `scripts/gen_types.py`; CI runs the script and fails if the copy differs. `CorneaActions` (name to arguments and result) and `CorneaEvents` (name to `detail`) are interfaces on purpose, so an app merges its own actions and events into them. `call` and `on` use one signature with conditional types, not an overload with a loose fallback, so a wrong argument to a known action is a compile error. `tests/core/test_types.py` checks that the types name every method `client.js` defines and every built-in action and event, and `npm test` compiles a usage file whose `@ts-expect-error` lines must fail.
 
 ## js_api and its risk
 
