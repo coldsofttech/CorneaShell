@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A custom title bar: `--custom-title-bar` (or `Window(custom_title_bar=True)`) hides the native title bar and Cornea draws its own, with the window title, minimize, maximize and close buttons and a strip that drags the window. It follows the system's light or dark setting, and its height and colours can be changed from the page's CSS. It works with any page Cornea serves, including `--mode proxy`.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed

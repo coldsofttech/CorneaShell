@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from cornea.core.bridge.bridge import ActionRegistry
 from cornea.core.bridge.routes import router as bridge_router
-from cornea.core.config import Bridge, Security
+from cornea.core.config import Bridge, Security, Window
 from cornea.core.page.routes import router as page_router
 from cornea.core.security.close_guard import CloseGuard
 from cornea.core.security.security import SecurityMiddleware, SessionGate, new_token
@@ -17,6 +17,7 @@ from cornea.core.sources.proxy import ProxyApp
 from cornea.core.sources.sources import Asgi, Process, Static, Url, WebSource, Wsgi, coerce_source
 from cornea.core.sources.static import BundleFiles
 from cornea.core.window.routes import router as window_router
+from cornea.core.window.titlebar import TitleBarMiddleware
 
 _ALL_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 
@@ -33,12 +34,14 @@ class AppFactory:
         bridge: Bridge | None = None,
         bootstrap_token: str | None = None,
         app_id: str | None = None,
+        window: Window | None = None,
     ) -> FastAPI:
         """Build the FastAPI app that the shell serves.
 
         ``source`` is where the UI comes from; ``None`` gives an API-only app. The host's
         ``routers`` are mounted under ``security.api_prefix``. The shell's own routes (the API
-        prefix and ``/health``) always win over the source. The bootstrap token and the
+        prefix and ``/health``) always win over the source. With ``window.custom_title_bar`` the
+        HTML pages the source serves get the custom title bar. The bootstrap token and the
         allowed-host set are on ``app.state`` for the shell; add the bound address with
         :meth:`AppFactory.allow_host` once the port is known. ``app_id`` is part of the session
         cookie's name.
@@ -81,6 +84,12 @@ class AppFactory:
         AppFactory._reserve_api_prefix(app, security.api_prefix)
         AppFactory._mount_source(app, web_source)
 
+        if window is not None and window.custom_title_bar:
+            # Added before the security middleware, so it sits inside it and its pages still get
+            # the security headers.
+            app.add_middleware(
+                TitleBarMiddleware, api_prefix=security.api_prefix, resizable=window.resizable
+            )
         app.add_middleware(
             SecurityMiddleware,
             gate=gate,

@@ -46,6 +46,7 @@ FLAGS: dict[type, dict[str, str]] = {
         "min_size": "--min-size",
         "position": "--position",
         "frameless": "--frameless",
+        "custom_title_bar": "--custom-title-bar",
         "resizable": "--resizable",
         "on_top": "--on-top",
         "context_menu": "--context-menu",

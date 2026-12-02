@@ -523,6 +523,7 @@ Native window options. The context menu and developer tools are off unless enabl
 | `min_size` | `tuple[int, int]` | `(400, 300)` | Smallest width and height the user can resize to. |
 | `position` | `tuple[int, int] \| None` | `None` | Top-left corner on screen; `None` lets the system place the window. |
 | `frameless` | `bool` | `False` | Hide the native title bar; the web UI draws its own. |
+| `custom_title_bar` | `bool` | `False` | Hide the native title bar and let Cornea draw one in its place: a title, the minimize, maximize and close buttons, and a strip that drags the window. It implies `frameless`. Cornea adds it to every HTML page it serves, so it needs a page Cornea serves (not a direct address). Its colours and height can be changed from the page's CSS; see `/api/titlebar.css`. |
 | `resizable` | `bool` | `True` | Let the user resize the window. |
 | `on_top` | `bool` | `False` | Keep the window above other windows. |
 | `context_menu` | `bool` | `False` | Enable the right-click menu. Off by default. |
@@ -543,6 +544,8 @@ Example:
 ```pycon
 >>> Window(title="My App", frameless=True).title
 'My App'
+>>> Window(custom_title_bar=True).frameless
+True
 >>> Window().devtools_enabled
 False
 >>> Window(debug=True).devtools_enabled
@@ -657,6 +660,7 @@ def create_app(
     bridge: Bridge | None = None,
     bootstrap_token: str | None = None,
     app_id: str | None = None,
+    window: Window | None = None,
 ) -> FastAPI
 ```
 
@@ -664,7 +668,8 @@ Build the FastAPI app that the shell serves.
 
 `source` is where the UI comes from; `None` gives an API-only app. The host's
 `routers` are mounted under `security.api_prefix`. The shell's own routes (the API
-prefix and `/health`) always win over the source. The bootstrap token and the
+prefix and `/health`) always win over the source. With `window.custom_title_bar` the
+HTML pages the source serves get the custom title bar. The bootstrap token and the
 allowed-host set are on `app.state` for the shell; add the bound address with
 `AppFactory.allow_host` once the port is known. `app_id` is part of the session
 cookie's name.

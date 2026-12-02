@@ -18,7 +18,7 @@ You keep the UI you already have, and Cornea Shell adds the parts around it: the
 
 ## What you get
 
-- **A native window** on the Microsoft Edge WebView2 engine, with an optional frameless mode so your page draws its own title bar.
+- **A native window** on the Microsoft Edge WebView2 engine, with an optional custom title bar that Cornea draws for you, or a frameless mode so your page draws its own.
 - **A secured local server.** Only your window can use it: other programs and web pages on the same machine are kept out.
 - **Any web UI.** A folder of built files, a Python web app, or an address you already run.
 - **Your own Python routes** next to the UI, called with ordinary `fetch()`.
@@ -121,6 +121,30 @@ cornea open --run "npm run dev" --url http://localhost:5173 --mode proxy --csp-p
 ```
 
 Cornea waits until the address answers, then shows it. When the window closes, Cornea stops the command and everything it started, and it does the same if Cornea itself crashes. If the command stops early, never answers (30 seconds by default, change it with `--run-timeout`), or the address is already in use, Cornea tells you in one short message. Use `--run-cwd` to run the command in another folder.
+
+## A custom title bar
+
+Run with `--custom-title-bar` and Cornea hides the native Windows title bar and draws its own in the page: the window title, minimize, maximize and close buttons, and a strip you can drag the window by. You write no code for it.
+
+```bash
+cornea open web/dist --title "My App" --custom-title-bar
+```
+
+```python
+run(Static("web/dist"), window=Window(title="My App", custom_title_bar=True))
+```
+
+Cornea adds the bar to every HTML page it serves (a folder, a Python web app, or `--mode proxy`), so it works with a dev server's hot reload too. It follows the system's light or dark setting. Change how it looks from your page's CSS:
+
+```css
+:root {
+  --cornea-titlebar-height: 36px;
+  --cornea-titlebar-bg: #1b1b2f;
+  --cornea-titlebar-fg: #ffffff;
+}
+```
+
+The page content starts below the bar, but an element sized to `100vh` is then 36 pixels too tall; use `calc(100vh - var(--cornea-titlebar-height, 0px))`. A page opened directly from an address cannot have the bar, because Cornea does not serve it; use `--mode proxy`.
 
 ## A frameless window with your own title bar
 

@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 
 MAX_REPORT_BYTES = 8192
 CLIENT_PATH = "/client.js"
+TITLEBAR_SCRIPT_PATH = "/titlebar.js"
+TITLEBAR_STYLE_PATH = "/titlebar.css"
 
 router = APIRouter(tags=["page"])
 
@@ -29,6 +31,25 @@ def client(request: Request) -> Response:
     prefix = request.app.state.security.api_prefix
     source = _client_source().replace("__API_PREFIX__", prefix)
     return Response(source, media_type="text/javascript")
+
+
+@functools.cache
+def _titlebar_source(name: str) -> str:
+    return resources.files("cornea.core").joinpath(name).read_text(encoding="utf-8")
+
+
+@router.get(TITLEBAR_SCRIPT_PATH, include_in_schema=False)
+def titlebar_script(request: Request) -> Response:
+    """The script that draws the custom title bar, with the API prefix filled in."""
+    prefix = request.app.state.security.api_prefix
+    source = _titlebar_source("titlebar.js").replace("__API_PREFIX__", prefix)
+    return Response(source, media_type="text/javascript")
+
+
+@router.get(TITLEBAR_STYLE_PATH, include_in_schema=False)
+def titlebar_style() -> Response:
+    """The style sheet of the custom title bar."""
+    return Response(_titlebar_source("titlebar.css"), media_type="text/css")
 
 
 def _without_query(address: object) -> str:

@@ -63,6 +63,7 @@ SECTIONS: dict[str, dict[str, str]] = {
         "min-size": "min_size",
         "position": "position",
         "frameless": "frameless",
+        "custom-title-bar": "custom_title_bar",
         "resizable": "resizable",
         "on-top": "on_top",
         "context-menu": "context_menu",

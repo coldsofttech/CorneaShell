@@ -146,6 +146,12 @@ The failures are: the command exited early, the address did not answer in time, 
 - **Single instance.** The first copy takes a named Windows mutex, so the system releases the lock if the app crashes and no stale lock can exist. It also listens on a private loopback port and writes that port and a random secret to `instance.json`. A second copy fails to get the mutex, reads the file, and sends the secret to that port. The first copy checks the secret, restores and activates its window, and the second exits (`AlreadyRunning`, with `.activated` telling whether the first copy answered). A request without the secret is ignored. Single instance needs a window.
 - **Taskbar identity.** The id is set as the Windows app identity, so the taskbar does not group the window under `python.exe`.
 
+## The custom title bar
+
+`Window(custom_title_bar=True)` implies `frameless`. `TitleBarMiddleware` (`core/window/titlebar.py`) sits just inside the security middleware and adds two tags to every HTML page the app answers with: a style sheet and a deferred script, both served by Cornea at `/api/titlebar.css` and `/api/titlebar.js`. They are same-origin files, so the default content security policy allows them, and the script builds its elements with the DOM instead of inline markup or styles.
+
+To edit a page the middleware asks the app for an uncompressed one (`Accept-Encoding: identity`), holds back a `200` `text/html` response until it is complete, puts the tags at the end of `<head>` (never before a `<!doctype>`), and sets the new `Content-Length`. Anything else, including a page that arrives compressed, passes through unchanged. The script uses the same `/api/window` routes as any frameless page, and the strip that drags the window carries the `pywebview-drag-region` class. A directly opened address is not served by Cornea, so it cannot have the bar and `Shell` refuses it.
+
 ## js_api and its risk
 
 A directly opened address is not served by Cornea, so its page cannot call the window routes, and a frameless window would have no way to close. `Window(js_api=True)` offers another way: pywebview puts a `window.pywebview.api` object into the page with `minimize()`, `maximize()`, `restore()`, `close()`, `set_title(title)`, `state()`, `actions()` and `call_action(action, parameters)`. `call_action` returns the same shape as the HTTP bridge route.

@@ -1,0 +1,104 @@
+/*
+ * Cornea title bar: the bar a window draws for itself when its native frame is hidden
+ * (Window(custom_title_bar=True)). Every class starts with "cornea-titlebar", so it does not
+ * meet the page's own styles.
+ *
+ * A page can change the look from its own CSS, on :root:
+ *   --cornea-titlebar-height   default 32px
+ *   --cornea-titlebar-bg       --cornea-titlebar-fg
+ *   --cornea-titlebar-hover    background of a button under the pointer
+ *   --cornea-titlebar-close    background of the close button under the pointer
+ */
+
+html.cornea-has-titlebar {
+  box-sizing: border-box;
+  padding-top: var(--cornea-titlebar-height, 32px);
+  scroll-padding-top: var(--cornea-titlebar-height, 32px);
+}
+
+.cornea-titlebar {
+  --cornea-tb-bg: var(--cornea-titlebar-bg, #f3f3f3);
+  --cornea-tb-fg: var(--cornea-titlebar-fg, #1a1a1a);
+  --cornea-tb-hover: var(--cornea-titlebar-hover, rgba(0, 0, 0, 0.08));
+  --cornea-tb-close: var(--cornea-titlebar-close, #c42b1c);
+  all: initial;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: var(--cornea-titlebar-height, 32px);
+  background: var(--cornea-tb-bg);
+  color: var(--cornea-tb-fg);
+  font: 12px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cornea-titlebar {
+    --cornea-tb-bg: var(--cornea-titlebar-bg, #202020);
+    --cornea-tb-fg: var(--cornea-titlebar-fg, #f0f0f0);
+    --cornea-tb-hover: var(--cornea-titlebar-hover, rgba(255, 255, 255, 0.1));
+  }
+}
+
+/* The empty part drags the window; its text lets the pointer through so the drag is not lost. */
+.cornea-titlebar-drag {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.cornea-titlebar-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.cornea-titlebar-controls {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.cornea-titlebar-button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  cursor: default;
+  color: inherit;
+}
+
+.cornea-titlebar-button:hover,
+.cornea-titlebar-button:focus-visible {
+  background: var(--cornea-tb-hover);
+}
+
+.cornea-titlebar-button[data-action="close"]:hover,
+.cornea-titlebar-button[data-action="close"]:focus-visible {
+  background: var(--cornea-tb-close);
+  color: #fff;
+}
+
+.cornea-titlebar-button svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.cornea-titlebar[hidden] {
+  display: none;
+}

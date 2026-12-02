@@ -192,6 +192,7 @@ class Shell:
             security=self.security,
             bridge=bridge,
             app_id=self.identity.id,
+            window=window,
         )
         self._guard: CloseGuard = self.app.state.close_guard
         if window is None:
@@ -572,6 +573,12 @@ class Shell:
     def _check_direct_window(window: Window | None) -> None:
         if window is None:
             raise ValueError("a direct URL needs a window; there is nothing to serve without one")
+        if window.custom_title_bar:
+            raise ValueError(
+                "a direct URL cannot use the custom title bar: Cornea adds the bar to pages it "
+                "serves, and does not serve this one. Use the native frame, or serve the address "
+                "through the proxy mode."
+            )
         if window.frameless and not window.js_api:
             raise ValueError(
                 "a direct URL cannot use a frameless window: the page cannot reach the window "

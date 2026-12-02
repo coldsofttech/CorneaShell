@@ -91,6 +91,7 @@ $ cornea open [OPTIONS] [SOURCE]
 * `--min-size <str>`: Smallest window size, like 400x300.
 * `--position <str>`: Window position on screen, like 100,50.
 * `--frameless`: Hide the native title bar; the page draws its own.
+* `--custom-title-bar`: Hide the native title bar and draw Cornea&#x27;s own (implies --frameless).
 * `--resizable / --no-resizable`: Let the user resize (default on).
 * `--on-top`: Keep the window on top.
 * `--context-menu`: Allow the right-click menu.
@@ -264,7 +265,7 @@ Failures print one short message and exit with code 1: the command ended before 
 
 ### Other options
 
-Every setting of the Python API has a flag, grouped in `--help`: server (`--host`, `--port`), security (`--allowed-host`, `--csp`, `--csp-profile`, `--api-prefix`, `--token-ttl`, `--cookie-samesite`, `--public-path`, `--require-origin/--no-require-origin`), native actions (`--disable-action`) and, for `open`, the window (`--title`, `--size`, `--min-size`, `--position`, `--frameless`, `--icon`, `--js-api`, `--resizable/--no-resizable`, `--on-top`, `--context-menu`, `--devtools`, `--debug`) files and notifications (`--drop-files`, `--downloads`, `--open-files`, `--notifications`), the app (`--app-id`, `--single-instance`, `--remember-window`) and logging (`--log-level`, `--log-file`). Sizes look like `1200x800` and positions like `100,50`. The context menu and developer tools stay off unless you ask for them or use `--debug`. The command line never reads environment variables.
+Every setting of the Python API has a flag, grouped in `--help`: server (`--host`, `--port`), security (`--allowed-host`, `--csp`, `--csp-profile`, `--api-prefix`, `--token-ttl`, `--cookie-samesite`, `--public-path`, `--require-origin/--no-require-origin`), native actions (`--disable-action`) and, for `open`, the window (`--title`, `--size`, `--min-size`, `--position`, `--frameless`, `--custom-title-bar`, `--icon`, `--js-api`, `--resizable/--no-resizable`, `--on-top`, `--context-menu`, `--devtools`, `--debug`) files and notifications (`--drop-files`, `--downloads`, `--open-files`, `--notifications`), the app (`--app-id`, `--single-instance`, `--remember-window`) and logging (`--log-level`, `--log-file`). Sizes look like `1200x800` and positions like `100,50`. The context menu and developer tools stay off unless you ask for them or use `--debug`. The command line never reads environment variables.
 
 ### The app (`open` only)
 
@@ -330,7 +331,7 @@ $ cd my-ui && npm run build
 $ cornea open my-ui/dist --title "My App" --size 1200x800
 ```
 
-Add `--frameless` if the page draws its own title bar.
+Add `--custom-title-bar` to replace the native title bar with one Cornea draws, or `--frameless` if the page draws its own.
 
 ### A dev server with hot reload
 
@@ -393,7 +394,7 @@ mode = "proxy"
 csp-profile = "dev"       # public-path, require-origin
 [bridge]        # disable-action
 
-[window]        # title, size, min-size, position, frameless, resizable, on-top,
+[window]        # title, size, min-size, position, frameless, custom-title-bar, resizable, on-top,
 title = "My App"          # context-menu, devtools, debug, js-api, icon
 frameless = true
 

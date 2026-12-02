@@ -219,3 +219,11 @@ def test_open_shows_what_it_will_do(calls: Calls) -> None:
     assert "folder web" in result.stderr
     assert "'Notes', frameless" in result.stderr
     assert "a.b" in result.stderr
+
+
+def test_the_custom_title_bar_flag_implies_a_frameless_window(calls: Calls) -> None:
+    result = invoke("open", "web/dist", "--custom-title-bar")
+
+    assert result.exit_code == 0
+    assert calls.last["window"] == Window(custom_title_bar=True)
+    assert calls.last["window"].frameless is True

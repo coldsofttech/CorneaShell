@@ -330,6 +330,14 @@ Frameless = Annotated[
     bool | None,
     _flag("--frameless", help="Hide the native title bar; the page draws its own.", panel=WINDOW),
 ]
+CustomTitleBar = Annotated[
+    bool | None,
+    _flag(
+        "--custom-title-bar",
+        help="Hide the native title bar and draw Cornea's own (implies --frameless).",
+        panel=WINDOW,
+    ),
+]
 Resizable = Annotated[
     bool | None,
     _flag("--resizable/--no-resizable", help="Let the user resize (default on).", panel=WINDOW),

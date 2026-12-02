@@ -156,6 +156,8 @@ class Window:
     Example:
         >>> Window(title="My App", frameless=True).title
         'My App'
+        >>> Window(custom_title_bar=True).frameless
+        True
         >>> Window().devtools_enabled
         False
         >>> Window(debug=True).devtools_enabled
@@ -172,6 +174,11 @@ class Window:
     """Top-left corner on screen; ``None`` lets the system place the window."""
     frameless: bool = False
     """Hide the native title bar; the web UI draws its own."""
+    custom_title_bar: bool = False
+    """Hide the native title bar and let Cornea draw one in its place: a title, the minimize,
+    maximize and close buttons, and a strip that drags the window. It implies ``frameless``. Cornea
+    adds it to every HTML page it serves, so it needs a page Cornea serves (not a direct address).
+    Its colours and height can be changed from the page's CSS; see ``/api/titlebar.css``."""
     resizable: bool = True
     """Let the user resize the window."""
     on_top: bool = False
@@ -204,6 +211,9 @@ class Window:
             raise ValueError(
                 f"icon must be one of {', '.join(sorted(ICON_TYPES))}, got {str(self.icon)!r}"
             )
+        if self.custom_title_bar and not self.frameless:
+            # The native frame has to go for the drawn bar to take its place.
+            object.__setattr__(self, "frameless", True)
 
     @property
     def context_menu_enabled(self) -> bool:
