@@ -101,6 +101,40 @@
     },
 
     /**
+     * Receive what Python publishes to one or more topics (`shell.topic(...).publish(...)`).
+     * `topics` is a name or a list of names. Each value is JSON-decoded and passed to `handler`
+     * (optional), and is also sent as a "cornea:<topic>" event, so `cornea.on` hears it too.
+     * The browser reconnects by itself if the connection drops. Returns a function that stops
+     * listening.
+     */
+    stream: function (topics, handler) {
+      var names = typeof topics === "string" ? [topics] : topics;
+      var query = names
+        .map(function (name) {
+          return "topic=" + encodeURIComponent(name);
+        })
+        .join("&");
+      var source = new EventSource(PREFIX + "/events?" + query);
+      names.forEach(function (name) {
+        source.addEventListener(name, function (event) {
+          var detail;
+          try {
+            detail = JSON.parse(event.data);
+          } catch (error) {
+            detail = event.data;
+          }
+          window.dispatchEvent(new CustomEvent("cornea:" + name, { detail: detail }));
+          if (handler) {
+            handler(detail, event);
+          }
+        });
+      });
+      return function () {
+        source.close();
+      };
+    },
+
+    /**
      * Listen for an event from the host, such as "close-blocked", "drop" or
      * "notification-click", or one the app sends with shell.notify(). The handler gets the
      * event's detail. Returns a function that stops listening.

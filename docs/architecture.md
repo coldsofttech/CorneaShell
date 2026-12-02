@@ -146,6 +146,12 @@ The failures are: the command exited early, the address did not answer in time, 
 - **Single instance.** The first copy takes a named Windows mutex, so the system releases the lock if the app crashes and no stale lock can exist. It also listens on a private loopback port and writes that port and a random secret to `instance.json`. A second copy fails to get the mutex, reads the file, and sends the secret to that port. The first copy checks the secret, restores and activates its window, and the second exits (`AlreadyRunning`, with `.activated` telling whether the first copy answered). A request without the secret is ignored. Single instance needs a window.
 - **Taskbar identity.** The id is set as the Windows app identity, so the taskbar does not group the window under `python.exe`.
 
+## Streaming and the event bus
+
+`Shell.events` is an `EventBus`; `shell.topic(name, type)` returns a `Topic` whose `publish` validates the value with a pydantic `TypeAdapter` and serialises it to JSON. Publishing is safe from any thread: each connected page is a `Subscription` bound to the server's event loop, and delivery goes through `call_soon_threadsafe` into a bounded queue (256), which drops the oldest event when a page falls behind.
+
+`GET {api_prefix}/events` (`core/page/stream.py`) turns a subscription into Server-Sent Events (`event: <topic>`, `data: <json>`), with a comment every 15 seconds to keep the connection alive. It sits behind the normal session check, and a closed page is dropped the next time something is sent to it. An open stream does not hold up `Shell.stop()`: uvicorn cancels it at the end of its graceful-shutdown period. SSE was chosen over WebSocket because the flow is one-way, the browser reconnects by itself and no second protocol is opened on the server. `cornea.stream()` in `client.js` also re-dispatches each value as a `cornea:<topic>` window event, so `cornea.on` is the single listener API; `shell.notify()` stays the way to send one event to the window itself, with no stream.
+
 ## js_api and its risk
 
 A directly opened address is not served by Cornea, so its page cannot call the window routes, and a frameless window would have no way to close. `Window(js_api=True)` offers another way: pywebview puts a `window.pywebview.api` object into the page with `minimize()`, `maximize()`, `restore()`, `close()`, `set_title(title)`, `state()`, `actions()` and `call_action(action, parameters)`. `call_action` returns the same shape as the HTTP bridge route.

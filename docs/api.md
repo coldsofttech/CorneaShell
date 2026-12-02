@@ -21,7 +21,7 @@ The sections below follow the order you usually need them in. The [recipes](#rec
 - **Settings:** [`Window`](#window), [`Security`](#security), [`DEV_CSP`](#dev_csp), [`Server`](#server), [`Bridge`](#bridge), [`App`](#app)
 - **Building blocks:** [`create_app`](#create_app)
 - **Logging:** [`configure_logging`](#configure_logging), [`LogLevel`](#loglevel)
-- **Other:** [`AppFactory`](#appfactory), [`Loading`](#loading), [`preload`](#preload)
+- **Other:** [`AppFactory`](#appfactory), [`EventBus`](#eventbus), [`Loading`](#loading), [`Topic`](#topic), [`preload`](#preload)
 
 ## Running the shell
 
@@ -71,6 +71,7 @@ Properties:
 
 - `timings`: How long start-up took so far. See `Timings`.
 - `actions`: The native actions the page can call. Register your own with `action`.
+- `events`: The event bus that streams data to the page. See `topic` and `publish`.
 - `is_direct`: Whether the window opens a `Url` itself, with no local server.
 - `running`: Whether the server is accepting requests.
 - `port`: The port the server is bound to. Available after `start`.
@@ -157,6 +158,53 @@ Example:
 ```pycon
 >>> shell = Shell(window=None)
 >>> shell.notify("export-done", {"rows": 3})  # the page hears "cornea:export-done"
+```
+
+#### `Shell.topic`
+
+```python
+def Shell.topic(
+    name: str,
+    type_: Any = Any,
+) -> Topic[Any]
+```
+
+A named stream to the page, optionally typed: `shell.topic("progress", int)`.
+
+Publish with `progress.publish(40)` from any thread. Every value is checked against the
+type and sent as JSON. The page listens with `cornea.stream("progress", handler)`, or
+`cornea.on("progress", handler)` once a stream is open. Works with or without a window.
+
+**Raises:**
+
+- `ValueError`: If the name is not allowed, or the topic exists with another type.
+
+Example:
+
+```pycon
+>>> shell = Shell(window=None)
+>>> progress = shell.topic("progress", int)
+>>> progress.publish(40)  # no page is listening yet
+0
+```
+
+#### `Shell.publish`
+
+```python
+def Shell.publish(
+    topic: str,
+    data: Any,
+) -> int
+```
+
+Send `data` to the pages listening to `topic`. Returns how many that was.
+
+Example:
+
+```pycon
+>>> shell = Shell(window=None)
+>>> shell.publish("export-done", {"rows": 3})
+0
 ```
 
 #### `Shell.show_notification`
@@ -721,6 +769,72 @@ AppFactory()
 
 Builds the FastAPI app the shell serves.
 
+### `EventBus`
+
+```python
+EventBus()
+```
+
+Delivers published values to the pages that listen. Safe to use from any thread.
+
+Properties:
+
+- `listeners`: How many pages are connected.
+
+#### `EventBus.topic`
+
+```python
+def EventBus.topic(
+    name: str,
+    type_: Any = Any,
+) -> Topic[Any]
+```
+
+The topic called `name`, with its type. Asking again for the same name and type
+returns the same topic.
+
+**Raises:**
+
+- `ValueError`: If the name is not allowed (lowercase words, like `export-progress`), or the topic exists with another type.
+
+#### `EventBus.publish`
+
+```python
+def EventBus.publish(
+    name: str,
+    value: Any,
+) -> int
+```
+
+Publish to a topic by name; it is checked against the topic's type if it has one.
+
+#### `EventBus.send`
+
+```python
+def EventBus.send(
+    name: str,
+    payload: bytes,
+) -> int
+```
+
+#### `EventBus.subscribe`
+
+```python
+def EventBus.subscribe(
+    topics: frozenset[str] | None = None,
+) -> Subscription
+```
+
+Listen from inside the server's event loop. `None` means every topic.
+
+#### `EventBus.unsubscribe`
+
+```python
+def EventBus.unsubscribe(
+    subscription: Subscription,
+) -> None
+```
+
 ### `Loading`
 
 The loading screen the window shows while the app starts. On by default.
@@ -748,6 +862,32 @@ Example:
 >>> Loading(subtitle="Getting things ready", theme="dark").theme
 'dark'
 ```
+
+### `Topic`
+
+```python
+Topic(
+    bus: 'EventBus',
+    name: str,
+    type_: Any = Any,
+)
+```
+
+A named stream of values of one type. Get one from `EventBus.topic`.
+
+#### `Topic.publish`
+
+```python
+def Topic.publish(
+    value: ~T,
+) -> int
+```
+
+Send `value` to every page listening. Returns how many pages that was.
+
+**Raises:**
+
+- `ValueError`: If the value is not of the topic's type, or cannot be made into JSON.
 
 ### `preload`
 

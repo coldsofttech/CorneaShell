@@ -10,7 +10,9 @@ from fastapi.responses import JSONResponse
 from cornea.core.bridge.bridge import ActionRegistry
 from cornea.core.bridge.routes import router as bridge_router
 from cornea.core.config import Bridge, Security
+from cornea.core.events import EventBus
 from cornea.core.page.routes import router as page_router
+from cornea.core.page.stream import router as stream_router
 from cornea.core.security.close_guard import CloseGuard
 from cornea.core.security.security import SecurityMiddleware, SessionGate, new_token
 from cornea.core.sources.proxy import ProxyApp
@@ -64,6 +66,7 @@ class AppFactory:
         app.state.allowed_hosts = allowed_hosts
         app.state.window = None  # set by the shell once a window exists
         app.state.close_guard = CloseGuard()
+        app.state.events = EventBus()
         settings = bridge or Bridge()
         app.state.actions = ActionRegistry(
             settings.disabled, open_files=settings.open_files, notifications=settings.notifications
@@ -76,6 +79,7 @@ class AppFactory:
         app.include_router(window_router, prefix=security.api_prefix)
         app.include_router(bridge_router, prefix=security.api_prefix)
         app.include_router(page_router, prefix=security.api_prefix)
+        app.include_router(stream_router, prefix=security.api_prefix)
         for router in routers:
             app.include_router(router, prefix=security.api_prefix)
         AppFactory._reserve_api_prefix(app, security.api_prefix)

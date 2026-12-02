@@ -21,6 +21,7 @@ from cornea.core.app.app import AppFactory
 from cornea.core.bridge.bridge import ActionRegistry
 from cornea.core.config import App, Bridge, Loading, Security, Server, Window
 from cornea.core.environment import Environment
+from cornea.core.events import EventBus, Topic
 from cornea.core.logs import Logs
 from cornea.core.page.notifications import Notifier
 from cornea.core.security.close_guard import CloseGuard
@@ -307,6 +308,40 @@ class Shell:
             check_event_name(event)
             return
         controller.notify(event, detail)
+
+    @property
+    def events(self) -> EventBus:
+        """The event bus that streams data to the page. See :meth:`topic` and :meth:`publish`."""
+        bus: EventBus = self.app.state.events
+        return bus
+
+    def topic(self, name: str, type_: Any = Any) -> Topic[Any]:
+        """A named stream to the page, optionally typed: ``shell.topic("progress", int)``.
+
+        Publish with ``progress.publish(40)`` from any thread. Every value is checked against the
+        type and sent as JSON. The page listens with ``cornea.stream("progress", handler)``, or
+        ``cornea.on("progress", handler)`` once a stream is open. Works with or without a window.
+
+        Raises:
+            ValueError: If the name is not allowed, or the topic exists with another type.
+
+        Example:
+            >>> shell = Shell(window=None)
+            >>> progress = shell.topic("progress", int)
+            >>> progress.publish(40)  # no page is listening yet
+            0
+        """
+        return self.events.topic(name, type_)
+
+    def publish(self, topic: str, data: Any) -> int:
+        """Send ``data`` to the pages listening to ``topic``. Returns how many that was.
+
+        Example:
+            >>> shell = Shell(window=None)
+            >>> shell.publish("export-done", {"rows": 3})
+            0
+        """
+        return self.events.publish(topic, data)
 
     def show_notification(
         self, title: str, message: str, notification_id: str | None = None

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Stream data from Python to the page: `shell.topic("progress", Progress)` returns a typed topic, `topic.publish(value)` sends JSON from any thread, and the page listens with `cornea.stream("progress", handler)` (or `cornea.on`). It uses Server-Sent Events on the secured local server. `shell.publish(name, value)` is the untyped shortcut, and `EventBus` and `Topic` are exported from `cornea`.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed

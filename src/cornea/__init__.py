@@ -16,6 +16,7 @@ from cornea.core.sources.sources import Asgi, Process, Static, Url, WebSource, W
 
 if TYPE_CHECKING:
     from cornea.core.app.app import AppFactory
+    from cornea.core.events import EventBus, Topic
     from cornea.core.shell import Shell, Timings, ready_line, run
 
     create_app = AppFactory.create
@@ -25,6 +26,8 @@ configure_logging = Logs.configure
 # Names that need the server libraries, and the module that has each of them.
 _LAZY = {
     "AppFactory": "cornea.core.app.app",
+    "EventBus": "cornea.core.events",
+    "Topic": "cornea.core.events",
     "Shell": "cornea.core.shell",
     "Timings": "cornea.core.shell",
     "ready_line": "cornea.core.shell",
@@ -38,6 +41,7 @@ __all__ = [
     "AppFactory",
     "Asgi",
     "Bridge",
+    "EventBus",
     "Loading",
     "LogLevel",
     "Process",
@@ -46,6 +50,7 @@ __all__ = [
     "Shell",
     "Static",
     "Timings",
+    "Topic",
     "Url",
     "WebSource",
     "Window",

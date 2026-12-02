@@ -174,6 +174,35 @@ A page can also switch the hold on and off itself, which works from the command 
 
 **Opening files** is off by default too. With `--open-files` (or `Bridge(open_files=True)`) the page can call the `open_file` action, which opens a document in the program Windows has for it, and `reveal`, which shows a file or folder in Explorer. Programs, scripts and shortcuts (`.exe`, `.bat`, `.ps1`, `.lnk` and similar), network paths and missing files are refused.
 
+## Streaming data to your page
+
+To push live data from Python (progress, logs, results as they arrive), publish to a topic. It can carry a type, which every value is checked against and sent as JSON. Publish from any thread:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Progress:
+    done: int
+    total: int
+
+progress = shell.topic("progress", Progress)
+
+def export():
+    for i in range(1, 101):
+        ...  # do a step
+        progress.publish(Progress(done=i, total=100))
+```
+
+The page listens with `cornea.stream` (load `/api/client.js`):
+
+```javascript
+const stop = cornea.stream("progress", (p) => { bar.value = p.done / p.total; });
+// later: stop();
+```
+
+It uses Server-Sent Events on the secured local server (`GET /api/events?topic=progress`), so the session cookie is all it needs and the browser reconnects by itself. Each value also arrives as a `cornea:progress` event, so `cornea.on("progress", ...)` works too. `shell.publish("name", value)` is the untyped shortcut, and both return how many pages heard it. A page that falls more than 256 events behind loses its oldest ones. `shell.notify()` is unchanged: it is still the way to send a single, one-off event to the window itself.
+
 ## Windows notifications
 
 Windows can show a notification (a toast) with a title and a message, even while your window is minimized. Windows draws and places it, so its look is Windows' own. It needs the optional extra:
