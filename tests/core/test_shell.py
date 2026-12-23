@@ -1,6 +1,7 @@
 import _thread
 import asyncio
 import http.client
+import logging
 import socket
 import threading
 import time
@@ -279,6 +280,74 @@ def test_stop_does_not_wait_for_a_stream_that_never_ends() -> None:
         shell.stop()
 
     assert elapsed < 0.9, f"stop() took {elapsed:.1f} s with a stream open"
+
+
+def _asyncio_record(message: str, error: BaseException | None) -> logging.LogRecord:
+    exc_info = (type(error), error, error.__traceback__) if error is not None else None
+    return logging.LogRecord("asyncio", logging.ERROR, __file__, 1, message, (), exc_info)
+
+
+def test_connection_reset_noise_filter_drops_only_a_closing_connection_reset() -> None:
+    noise = shell_module._ConnectionResetNoise()
+    closing = _asyncio_record(
+        "Exception in callback _ProactorBasePipeTransport._call_connection_lost()",
+        ConnectionResetError(10054, "forcibly closed"),
+    )
+    other_callback = _asyncio_record(
+        "Exception in callback _SelectorSocketTransport._read_ready()",
+        ConnectionResetError(104, "reset by peer"),
+    )
+    other_error = _asyncio_record(
+        "Exception in callback _ProactorBasePipeTransport._call_connection_lost()",
+        ValueError("boom"),
+    )
+    no_error = _asyncio_record(
+        "Exception in callback _ProactorBasePipeTransport._call_connection_lost()", None
+    )
+
+    assert not noise.filter(closing)
+    assert noise.filter(other_callback)
+    assert noise.filter(other_error)
+    assert noise.filter(no_error)
+
+
+class _Collect(logging.Handler):
+    """Keep the messages the asyncio logger emits."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.ERROR)
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
+def test_closing_connection_reset_is_filtered_only_while_the_server_runs(shell: Shell) -> None:
+    asyncio_log = logging.getLogger("asyncio")
+    handler = _Collect()
+    asyncio_log.addHandler(handler)
+    closing = _asyncio_record(
+        "Exception in callback _ProactorBasePipeTransport._call_connection_lost()",
+        ConnectionResetError(10054, "forcibly closed"),
+    )
+    other = _asyncio_record(
+        "Exception in callback _SelectorSocketTransport._read_ready()",
+        ConnectionResetError(104, "reset by peer"),
+    )
+    try:
+        shell.start()
+        asyncio_log.handle(closing)
+        asyncio_log.handle(other)
+        shell.stop()
+        asyncio_log.handle(closing)
+    finally:
+        asyncio_log.removeHandler(handler)
+        shell.stop()
+
+    assert handler.messages == [
+        "Exception in callback _SelectorSocketTransport._read_ready()",
+        "Exception in callback _ProactorBasePipeTransport._call_connection_lost()",
+    ]
 
 
 def _sign_in(shell: Shell) -> str:

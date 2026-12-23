@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Closing an app window on Windows no longer logs a harmless `ConnectionResetError` from the webview's closing connections.
+
 ## [0.1.1] - 2026-11-08
 
 ### Changed
