@@ -110,6 +110,17 @@ class _ShutdownNoise(logging.Filter):
         )
 
 
+class _ConnectionResetNoise(logging.Filter):
+    """Drop asyncio's error for a client that reset its connection while it was closing."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        error = record.exc_info[1] if record.exc_info else None
+        return not (
+            isinstance(error, ConnectionResetError)
+            and "_call_connection_lost" in record.getMessage()
+        )
+
+
 def _host_header(host: str, port: int) -> str:
     """``host:port`` as a browser sends it; IPv6 addresses go in brackets."""
     return f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
@@ -198,6 +209,7 @@ class Shell:
             self.app.state.window = SimulatedWindow(DEFAULT_WINDOW.title)
         self._socket: socket.socket | None = None
         self._uvicorn: uvicorn.Server | None = None
+        self._asyncio_noise: _ConnectionResetNoise | None = None
         self._thread: threading.Thread | None = None
         self._error: BaseException | None = None
         self._window_error: BaseException | None = None
@@ -406,6 +418,9 @@ class Shell:
             timeout_graceful_shutdown=GRACEFUL_SHUTDOWN,  # type: ignore[arg-type]
         )
         self._uvicorn = uvicorn.Server(config)
+        noise = _ConnectionResetNoise()
+        logging.getLogger("asyncio").addFilter(noise)
+        self._asyncio_noise = noise
         self._thread = threading.Thread(
             target=self._serve, args=(self._uvicorn, listener), name="cornea-server", daemon=True
         )
@@ -447,6 +462,9 @@ class Shell:
                     thread.join(STOP_TIMEOUT)
             finally:
                 uvicorn_log.removeFilter(noise)
+        if self._asyncio_noise is not None:
+            logging.getLogger("asyncio").removeFilter(self._asyncio_noise)
+            self._asyncio_noise = None
         server_done = time.perf_counter()
         if listener is not None:
             listener.close()
